@@ -14,10 +14,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  // Serve on the *.workers.dev URL until the custom domain is cut over. To go
-  // live: delegate the zone to Cloudflare, add a { "pattern": "<domain>",
-  // "custom_domain": true } route, and flip "workers_dev" to false.
-  "workers_dev": true,
+  // Served at perdido-peas.parra.io as a Worker Custom Domain (owns its DNS
+  // record and certificate). The parra.io zone belongs to the parra repo's
+  // Pulumi program; this repo's program/ owns nothing zone-scoped.
+  "routes": [{ "pattern": "perdido-peas.parra.io", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,

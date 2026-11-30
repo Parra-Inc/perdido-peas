@@ -6,24 +6,37 @@
 
 name: Deploy
 
+# Infra first (Pulumi, program/), then the Worker at perdido-peas.parra.io.
+# Manual only (workflow_dispatch); PRs touching program/ get a Pulumi preview.
+# Local equivalent: `bash scripts/deploy.sh`.
+
 on:
-  # Auto-deploy on push to main disabled; run manually via workflow_dispatch.
-#   push:
-#     branches: [main]
+  pull_request:
+    paths:
+      - "program/**"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
-
-defaults:
-  run:
-    working-directory: web
-
 jobs:
+  infra:
+    name: Infra (Pulumi)
+    uses: Parra-Inc/cloudflare-infra/.github/workflows/pulumi.yml@v1.24.0
+    with:
+      working-directory: program
+      stack: prod
+    secrets: inherit
+
   deploy:
     name: Build and deploy to Cloudflare
+    needs: infra
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v7
 
@@ -46,3 +59,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler deploy
+
+      - name: Smoke test
+        run: curl -fsS -o /dev/null https://perdido-peas.parra.io/
