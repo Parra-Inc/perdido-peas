@@ -1,0 +1,8 @@
+name: perdido-peas
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
+description: Cloudflare resources owned by Perdido Peas (served at perdido-peas.parra.io).
+config:
+  perdido-peas:accountId: b428f294c89acfbe189aa1556f15cc07

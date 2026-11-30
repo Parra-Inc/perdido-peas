@@ -1,0 +1,17 @@
+{
+  "name": "perdido-peas-program",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@parra/cloudflare-pulumi": "github:Parra-Inc/cloudflare-infra#v1.24.0",
+    "@pulumi/cloudflare": "^5.49.0",
+    "@pulumi/pulumi": "^3.140.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
